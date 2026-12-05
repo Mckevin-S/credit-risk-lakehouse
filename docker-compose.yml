@@ -21,6 +21,13 @@ services:
       interval: 5s
       retries: 20
 
+  scoring-api:
+    build: ./scoring-api
+    environment:
+      SCORING_DB_URL: sqlite:////tmp/scores.db
+    ports:
+      - "8000:8000"
+
   backend:
     build: ./backend
     environment:
@@ -29,6 +36,7 @@ services:
       DB_PASSWORD: ${DB_PASSWORD}
       CORS_ORIGINES: http://localhost:4200
       MONGO_URI: mongodb://mongo:27017/creditrisk_audit
+      SCORING_URL: http://scoring-api:8000
     ports:
       - "8080:8080"
     depends_on:
