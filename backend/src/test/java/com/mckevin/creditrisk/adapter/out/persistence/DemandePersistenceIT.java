@@ -6,26 +6,21 @@ import com.mckevin.creditrisk.domain.port.in.GererDemandesUseCase.DeposerCommand
 import com.mckevin.creditrisk.domain.port.in.GererDemandesUseCase.StatuerCommande;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.boot.testcontainers.service.connection.ServiceConnection;
+import com.mckevin.creditrisk.ConteneursIT;
+import com.mckevin.creditrisk.domain.model.ClasseRisque;
+import com.mckevin.creditrisk.domain.port.in.SuivreContratsUseCase;
 import org.springframework.jdbc.core.JdbcTemplate;
-import org.testcontainers.containers.PostgreSQLContainer;
-import org.testcontainers.junit.jupiter.Container;
-import org.testcontainers.junit.jupiter.Testcontainers;
 
 import java.math.BigDecimal;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
-/** Intégration réelle : Flyway + JPA + contraintes PostgreSQL. */
-@SpringBootTest
-@Testcontainers
-class DemandePersistenceIT {
+/** Intégration réelle : Flyway + JPA + contraintes PostgreSQL + journal MongoDB. */
+class DemandePersistenceIT extends ConteneursIT {
 
-    @Container
-    @ServiceConnection
-    static PostgreSQLContainer<?> postgres = new PostgreSQLContainer<>("postgres:16-alpine");
+    @Autowired
+    SuivreContratsUseCase contrats;
 
     @Autowired
     GererDemandesUseCase useCase;
@@ -43,6 +38,24 @@ class DemandePersistenceIT {
         assertThat(relue.statut()).isEqualTo(StatutDemande.ACCORDEE);
         assertThat(relue.evaluation().mensualite()).isEqualByComparingTo("1190.99");
         assertThat(useCase.lister(StatutDemande.ACCORDEE)).isNotEmpty();
+
+        // lot 2 : contrat ouvert, paiement persisté, journal d'audit dans MongoDB
+        var cs = contrats.encaisser(d.id(), new java.math.BigDecimal("1190.99"), "guichet");
+        assertThat(cs.contrat().echeances()).hasSize(240);
+        assertThat(cs.contrat().echeances().get(0).soldee()).isTrue();
+        assertThat(contrats.consulter(d.id(), cs.contrat().echeances().get(1).dateEcheance().plusDays(90))
+                .situation().classe()).isEqualTo(ClasseRisque.DEFAUT);
+        assertThat(contrats.historique(d.id())).extracting(e -> e.type())
+                .containsExactly("DEMANDE_DEPOSEE", "CREDIT_ACCORDE", "PAIEMENT_ENCAISSE");
+    }
+
+    @Test
+    void laBaseRefuseUnTropPercuSurUneEcheance() {
+        var d = useCase.deposer(new DeposerCommande("Ben", new BigDecimal("5000"), BigDecimal.ZERO,
+                new BigDecimal("5000"), 12));
+        useCase.statuer(new StatuerCommande(d.id(), true, "analyste", "OK"));
+        assertThatThrownBy(() -> jdbc.update("UPDATE echeance SET montant_paye = montant_du + 1 WHERE contrat_id = ?",
+                d.id())).hasMessageContaining("echeance");
     }
 
     @Test
