@@ -1,0 +1,58 @@
+<section class="flex flex-wrap align-items-end justify-content-between gap-3 mb-3">
+  <h2 class="m-0">Portefeuille de contrats</h2>
+  <div class="flex gap-2 align-items-end">
+    <span class="flex flex-column gap-1">
+      <label for="arrete">Date d'arrêté</label>
+      <input pInputText id="arrete" type="date" [(ngModel)]="arrete" (change)="charger()" />
+    </span>
+    <p-select [options]="classes" [(ngModel)]="classe" (onChange)="charger()" [showClear]="true"
+              placeholder="Toutes les classes" ariaLabel="Classe de risque" />
+  </div>
+</section>
+
+<p-table [value]="contrats()" [paginator]="true" [rows]="10">
+  <ng-template #header>
+    <tr><th>Emprunteur</th><th>Montant</th><th>Classe</th><th>Jours de retard</th><th>Impayé</th><th>Capital restant dû</th><th></th></tr>
+  </ng-template>
+  <ng-template #body let-c>
+    <tr>
+      <td>{{ c.emprunteur }}</td>
+      <td>{{ c.montant | currency: 'EUR' }}</td>
+      <td><p-tag [value]="c.situation.classe" [severity]="severite(c.situation.classe)" /></td>
+      <td>{{ c.situation.joursDeRetard }}</td>
+      <td>{{ c.situation.montantImpaye | currency: 'EUR' }}</td>
+      <td>{{ c.situation.capitalRestantDu | currency: 'EUR' }}</td>
+      <td><p-button label="Détail" size="small" [outlined]="true" (onClick)="ouvrir(c)" /></td>
+    </tr>
+  </ng-template>
+  <ng-template #emptymessage><tr><td colspan="7">Aucun contrat.</td></tr></ng-template>
+</p-table>
+
+<p-dialog [header]="'Contrat – ' + (detail()?.emprunteur ?? '')" [(visible)]="dialogue" [modal]="true" [style]="{ width: '60rem' }">
+  @if (detail(); as d) {
+    <div class="grid">
+      <div class="col-12 md:col-8">
+        <p-table [value]="d.echeances" [scrollable]="true" scrollHeight="320px">
+          <ng-template #header><tr><th>N°</th><th>Date</th><th>Due</th><th>Intérêts</th><th>Capital</th><th>Payé</th></tr></ng-template>
+          <ng-template #body let-e>
+            <tr><td>{{ e.numero }}</td><td>{{ e.dateEcheance | date: 'shortDate' }}</td><td>{{ e.montantDu | currency: 'EUR' }}</td>
+              <td>{{ e.interets | currency: 'EUR' }}</td><td>{{ e.capital | currency: 'EUR' }}</td><td>{{ e.montantPaye | currency: 'EUR' }}</td></tr>
+          </ng-template>
+        </p-table>
+      </div>
+      <div class="col-12 md:col-4 flex flex-column gap-2">
+        <p-tag [value]="d.situation.classe" [severity]="severite(d.situation.classe)" />
+        <span>Impayé : {{ d.situation.montantImpaye | currency: 'EUR' }}</span>
+        <label for="montant-paiement">Montant encaissé</label>
+        <p-inputnumber inputId="montant-paiement" [(ngModel)]="paiement.montant" mode="currency" currency="EUR" locale="fr-FR" />
+        <label for="acteur">Encaissé par</label>
+        <input pInputText id="acteur" [(ngModel)]="paiement.acteur" />
+        <p-button label="Encaisser" icon="pi pi-check" (onClick)="encaisser()" />
+        <h4 class="mb-1">Journal d'audit</h4>
+        <p-timeline [value]="historique()">
+          <ng-template #content let-ev><small>{{ ev.horodatage | date: 'short' }} – {{ ev.type }} ({{ ev.acteur }})</small></ng-template>
+        </p-timeline>
+      </div>
+    </div>
+  }
+</p-dialog>
