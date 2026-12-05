@@ -17,6 +17,8 @@ export interface Demande {
   decisionAccordee: boolean | null;
   decisionAnalyste: string | null;
   decisionMotif: string | null;
+  probabiliteDefaut: number | null;
+  classeScore: string | null;
 }
 
 export interface NouvelleDemande {

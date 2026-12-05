@@ -17,6 +17,7 @@
       <th>Mensualité</th>
       <th>Endettement</th>
       <th>Recommandation</th>
+      <th>Score</th>
       <th>Statut</th>
       <th>Déposée le</th>
       <th></th>
@@ -30,6 +31,13 @@
       <td>{{ d.mensualite | currency: 'EUR' }}</td>
       <td>{{ d.tauxEndettement | number: '1.2-2' }} %</td>
       <td><p-tag [value]="libelle(d.recommandation)" [severity]="severite(d.recommandation)" /></td>
+      <td>
+        @if (d.classeScore) {
+          {{ d.classeScore }} ({{ d.probabiliteDefaut * 100 | number: '1.1-1' }} %)
+        } @else {
+          <small>indisponible</small>
+        }
+      </td>
       <td>{{ d.statut }}</td>
       <td>{{ d.deposeeLe | date: 'short' }}</td>
       <td>
@@ -42,7 +50,7 @@
     </tr>
   </ng-template>
   <ng-template #emptymessage>
-    <tr><td colspan="9">Aucune demande pour ce filtre.</td></tr>
+    <tr><td colspan="10">Aucune demande pour ce filtre.</td></tr>
   </ng-template>
 </p-table>
 
