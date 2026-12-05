@@ -15,6 +15,7 @@ import { ToastModule } from 'primeng/toast';
       <nav class="ml-auto flex gap-3">
         <a routerLink="/demandes" routerLinkActive="actif">Demandes</a>
         <a routerLink="/contrats" routerLinkActive="actif">Contrats</a>
+        <a routerLink="/assistant" routerLinkActive="actif">Assistant</a>
       </nav>
     </header>
     <main class="p-4"><router-outlet /></main>
