@@ -42,6 +42,11 @@ public final class PolitiqueOctroi {
     }
 
     /** M = C × t / (1 − (1 + t)^−n), t = taux mensuel. Arrondi au centime supérieur. */
+    /** Point d'accès public utilisé par l'échéancier. */
+    public static BigDecimal mensualitePour(BigDecimal capital, BigDecimal tauxAnnuelPourcent, int dureeMois) {
+        return mensualite(capital, tauxAnnuelPourcent, dureeMois);
+    }
+
     static BigDecimal mensualite(BigDecimal capital, BigDecimal tauxAnnuelPourcent, int dureeMois) {
         BigDecimal t = tauxAnnuelPourcent.divide(CENT, MC).divide(DOUZE, MC);
         BigDecimal facteur = BigDecimal.ONE.add(t).pow(dureeMois, MC);
