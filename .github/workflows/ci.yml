@@ -83,6 +83,8 @@ jobs:
           sudo apt-get update -q && sudo apt-get install -y -q puppet libxml2-utils
           puppet parser validate infra/puppet/manifests/*.pp
           xmllint --noout infra/xldeploy/deployit-manifest.xml
+      - name: cfn-lint
+        run: pip install cfn-lint && cfn-lint infra/cloudformation/*.yaml
 
   backend:
     name: API (unitaires, architecture, intégration Testcontainers)
