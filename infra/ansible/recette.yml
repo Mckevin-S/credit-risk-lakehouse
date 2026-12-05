@@ -1,0 +1,10 @@
+---
+- name: Provisionner et déployer l'environnement de recette
+  hosts: recette
+  become: true
+  vars:
+    application: credit-risk-lakehouse
+    repertoire_app: /opt/credit-risk-lakehouse
+    utilisateur_app: creditrisk
+  roles:
+    - recette
