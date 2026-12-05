@@ -33,7 +33,7 @@ Resources:
     UpdateReplacePolicy: Snapshot
     Properties:
       Engine: postgres
-      EngineVersion: "16.4"
+      EngineVersion: "16.9"
       DBInstanceClass: db.t4g.micro
       AllocatedStorage: "20"
       DBName: creditrisk
