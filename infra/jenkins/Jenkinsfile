@@ -17,7 +17,7 @@ pipeline {
         stage('Tests') {
             parallel {
                 stage('API') { steps { dir('backend') { sh 'mvn -B -ntp verify' } } }
-                stage('Scoring') { steps { dir('scoring-api') { sh 'pip install pdm && pdm install --dev && pdm run pytest -q' } } }
+                stage('Scoring') { steps { dir('scoring-api') { sh 'python -m pip install -U pip && pip install . --group dev && pytest -q' } } }
                 stage('Front-end') { steps { dir('frontend') { sh 'npm ci && npm run lint && npm run test:ci && npm run build' } } }
                 stage('Données') { steps { dir('data') { sh 'pip install -r requirements.txt && pytest -q' } } }
             }

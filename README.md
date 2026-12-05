@@ -53,8 +53,8 @@ Chaîne de données en local : voir `data/README.md`, puis `dbt build` dans `dbt
 | API Java | `cd backend && mvn verify` | domaine en TDD, cas d'usage, MockMvc, ArchUnit, Testcontainers (PostgreSQL + MongoDB), adaptateur HTTP |
 | Front-end | `cd frontend && npm run test:ci` | composants et services (Jasmine/Karma) |
 | Bout en bout | `docker compose up -d && cd frontend && npm run e2e` | parcours d'octroi (Playwright) |
-| Scoring | `cd scoring-api && pdm install --dev && pdm run pytest` | modèle, API, MLflow, rejeu |
-| Assistant | `cd assistant && pdm run pytest` | découpage, recherche, réponse sourcée, pgvector (CI) |
+| Scoring | `cd scoring-api && pip install . --group dev && pytest` | modèle, API, MLflow, rejeu |
+| Assistant | `cd assistant && pytest` | découpage, recherche, réponse sourcée, pgvector (CI) |
 | Lakehouse | `cd data && pytest` ; `cd data/scala && sbt test` | Data Vault, marts aux bornes, pipeline complet ; job Scala |
 | dbt | `cd dbt && dbt build` | 15 modèles et tests |
 | IaC | voir le job `iac` de la CI | terraform validate, ansible-lint, puppet parser, cfn-lint, xmllint |
