@@ -56,7 +56,7 @@ Chaîne de données en local : voir `data/README.md`, puis `dbt build` dans `dbt
 | Scoring | `cd scoring-api && pip install . --group dev && pytest` | modèle, API, MLflow, rejeu |
 | Assistant | `cd assistant && pytest` | découpage, recherche, réponse sourcée, pgvector (CI) |
 | Lakehouse | `cd data && pytest` ; `cd data/scala && sbt test` | Data Vault, marts aux bornes, pipeline complet ; job Scala |
-| dbt | `cd dbt && dbt build` | 15 modèles et tests |
+| dbt | `cd dbt && dbt build --target local --exclude package:elementary` (DuckDB) ; en CI : PostgreSQL + Elementary | modèles et tests de qualité |
 | IaC | voir le job `iac` de la CI | terraform validate, ansible-lint, puppet parser, cfn-lint, xmllint |
 
 La CI GitHub Actions exécute l'ensemble à chaque push, ainsi que les analyses de sécurité.
@@ -66,6 +66,7 @@ La CI GitHub Actions exécute l'ensemble à chaque push, ainsi que les analyses 
 - **Cloudera CDP** n'est pas disponible gratuitement : `data/docker-compose.data.yml` en reproduit les briques open source (HDFS, Hive, Impala). Cette pile, les scripts Hive et les contrôles Impala ne sont pas exécutés en CI.
 - **Fortify** et **XL Deploy** sont sous licence : étude comparative et commandes prêtes (`docs/securite/etude-fortify.md`), manifeste validé syntaxiquement (`infra/xldeploy/`), non exécutés.
 - **Databricks** : l'Asset Bundle n'est pas déployé en CI (il faut un espace de travail et un jeton).
+- **Elementary** ne prend pas en charge DuckDB : il tourne en CI sur PostgreSQL, où les marts sont chargés par `dbt/charger_postgres.py`.
 - **Power BI** : le `.pbix` n'est pas versionné (binaire, Windows) ; le dossier `powerbi/` permet de le construire.
 - **Assistant** : réalisé en Python (FastAPI + pgvector) plutôt qu'avec Spring AI ; sans clé d'API il répond par extraits cités.
 - **Snyk** ne tourne que si le secret `SNYK_TOKEN` est configuré dans le dépôt.
