@@ -1,0 +1,18 @@
+name: credit_risque
+version: "0.5.0"
+config-version: 2
+profile: credit_risque
+
+model-paths: ["models"]
+macro-paths: ["macros"]
+test-paths: ["tests"]
+
+vars:
+  lake_root: "{{ env_var('LAKE_ROOT', '../data/lake') }}"
+
+models:
+  credit_risque:
+    staging:
+      +materialized: view
+    marts:
+      +materialized: table
