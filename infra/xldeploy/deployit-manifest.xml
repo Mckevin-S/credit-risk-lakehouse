@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Manifeste Digital.ai Deploy (ex-XL Deploy) : paquet de déploiement versionné des conteneurs.
+  Produit et chargé par la chaîne Jenkins (étape « Paquet XL Deploy ») sur une instance sous licence.
+  Il n'est pas importé en CI (outil propriétaire) ; sa validité XML est vérifiée par xmllint.
+-->
+<udm.DeploymentPackage version="1.0.0" application="credit-risk-lakehouse">
+  <application/>
+  <orchestrator>
+    <value>sequential-by-dependency</value>
+  </orchestrator>
+  <deployables>
+    <docker.ContainerSpec name="backend">
+      <image>{{REGISTRE}}/credit-risk-lakehouse/backend:1.0.0</image>
+      <ports><docker.PortSpec name="http"><hostPort>8080</hostPort><containerPort>8080</containerPort></docker.PortSpec></ports>
+      <environment>
+        <entry key="DB_URL">{{DB_URL}}</entry>
+        <entry key="DB_PASSWORD">{{DB_PASSWORD}}</entry>
+        <entry key="SCORING_URL">http://scoring-api:8000</entry>
+      </environment>
+    </docker.ContainerSpec>
+    <docker.ContainerSpec name="scoring-api">
+      <image>{{REGISTRE}}/credit-risk-lakehouse/scoring-api:1.0.0</image>
+    </docker.ContainerSpec>
+    <docker.ContainerSpec name="assistant">
+      <image>{{REGISTRE}}/credit-risk-lakehouse/assistant:1.0.0</image>
+    </docker.ContainerSpec>
+    <docker.ContainerSpec name="frontend">
+      <image>{{REGISTRE}}/credit-risk-lakehouse/frontend:1.0.0</image>
+      <ports><docker.PortSpec name="web"><hostPort>80</hostPort><containerPort>80</containerPort></docker.PortSpec></ports>
+    </docker.ContainerSpec>
+  </deployables>
+</udm.DeploymentPackage>

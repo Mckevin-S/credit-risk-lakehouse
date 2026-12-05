@@ -1,0 +1,58 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Description: >-
+  Base PostgreSQL de démonstration (RDS) pour l'environnement de recette : chiffrée, privée, sauvegardée,
+  mot de passe généré et stocké dans Secrets Manager.
+
+Parameters:
+  SousReseaux:
+    Type: List<AWS::EC2::Subnet::Id>
+    Description: Sous-réseaux privés (au moins deux zones)
+  GroupeSecurite:
+    Type: AWS::EC2::SecurityGroup::Id
+
+Resources:
+  SecretBase:
+    Type: AWS::SecretsManager::Secret
+    Properties:
+      Description: Identifiants de la base credit-risk (recette)
+      GenerateSecretString:
+        SecretStringTemplate: '{"username": "creditrisk"}'
+        GenerateStringKey: password
+        PasswordLength: 32
+        ExcludeCharacters: '"@/\'
+
+  GroupeSousReseaux:
+    Type: AWS::RDS::DBSubnetGroup
+    Properties:
+      DBSubnetGroupDescription: Sous-réseaux privés de la base de recette
+      SubnetIds: !Ref SousReseaux
+
+  Base:
+    Type: AWS::RDS::DBInstance
+    DeletionPolicy: Snapshot
+    UpdateReplacePolicy: Snapshot
+    Properties:
+      Engine: postgres
+      EngineVersion: "16.4"
+      DBInstanceClass: db.t4g.micro
+      AllocatedStorage: "20"
+      DBName: creditrisk
+      MasterUsername: !Sub "{{resolve:secretsmanager:${SecretBase}:SecretString:username}}"
+      MasterUserPassword: !Sub "{{resolve:secretsmanager:${SecretBase}:SecretString:password}}"
+      StorageEncrypted: true
+      PubliclyAccessible: false
+      MultiAZ: false
+      BackupRetentionPeriod: 7
+      DeletionProtection: true
+      CopyTagsToSnapshot: true
+      AutoMinorVersionUpgrade: true
+      EnableIAMDatabaseAuthentication: true
+      DBSubnetGroupName: !Ref GroupeSousReseaux
+      VPCSecurityGroups: [!Ref GroupeSecurite]
+      Tags:
+        - Key: centre_cout
+          Value: CREDIT
+
+Outputs:
+  PointDeConnexion:
+    Value: !GetAtt Base.Endpoint.Address
