@@ -12,7 +12,7 @@ const DEMANDE: Demande = {
   id: '1', nom: 'Awa Diallo', revenusMensuels: 6000, chargesMensuelles: 0, montant: 200000, dureeMois: 240,
   deposeeLe: '2027-03-01T09:00:00Z', statut: 'EVALUEE', tauxAnnuel: 3.8, mensualite: 1190.99,
   tauxEndettement: 19.85, recommandation: 'ACCORD_FAVORABLE', decisionAccordee: null, decisionAnalyste: null,
-  decisionMotif: null,
+  decisionMotif: null, probabiliteDefaut: 0.0312, classeScore: 'B',
 };
 
 describe('DemandesPageComponent', () => {
@@ -36,6 +36,7 @@ describe('DemandesPageComponent', () => {
     const texte = (fixture.nativeElement as HTMLElement).textContent ?? '';
     expect(texte).toContain('Awa Diallo');
     expect(texte).toContain('Avis favorable');
+    expect(texte).toMatch(/B \(3[.,]1 %\)/);
   });
 
   it('ne dépose pas un formulaire invalide', () => {

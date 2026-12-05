@@ -11,8 +11,13 @@ spring:
       ddl-auto: validate
   flyway:
     enabled: true
+  data:
+    mongodb:
+      uri: ${MONGO_URI:mongodb://localhost:27017/creditrisk_audit}
 
 app:
+  scoring:
+    url: ${SCORING_URL:}
   cors:
     origines: ${CORS_ORIGINES:http://localhost:4200}
 

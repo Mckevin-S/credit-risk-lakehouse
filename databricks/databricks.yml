@@ -1,0 +1,39 @@
+# Databricks Asset Bundle : mêmes traitements que le DAG Airflow, sur Databricks (Free Edition ou espace d'équipe).
+#   databricks bundle validate && databricks bundle deploy -t dev && databricks bundle run arrete_quotidien -t dev
+bundle:
+  name: credit-risk-lakehouse
+
+variables:
+  lake_root:
+    description: Volume Unity Catalog du lakehouse
+    default: /Volumes/workspace/credit/lake
+
+resources:
+  jobs:
+    arrete_quotidien:
+      name: credit-risque-arrete-quotidien
+      schedule:
+        quartz_cron_expression: "0 0 6 * * ?"
+        timezone_id: Europe/Paris
+      tasks:
+        - task_key: lakehouse
+          environment_key: python
+          spark_python_task:
+            python_file: ../data/src/lakehouse/pipeline.py
+            parameters: ["--date-chargement", "{{job.start_time.iso_date}}", "--date-arrete", "{{job.start_time.iso_date}}"]
+        - task_key: dbt
+          depends_on: [{ task_key: lakehouse }]
+          environment_key: dbt
+          dbt_task:
+            project_directory: ../dbt
+            commands: ["dbt deps", "dbt build --target databricks --vars '{lake_root: ${var.lake_root}}'"]
+      environments:
+        - environment_key: python
+          spec: { client: "1" }
+        - environment_key: dbt
+          spec: { client: "1", dependencies: ["dbt-databricks~=1.9.0"] }
+
+targets:
+  dev:
+    mode: development
+    default: true

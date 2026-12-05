@@ -31,7 +31,7 @@ final class DemandeDtos {
                           BigDecimal montant, int dureeMois, Instant deposeeLe, String statut,
                           BigDecimal tauxAnnuel, BigDecimal mensualite, BigDecimal tauxEndettement,
                           String recommandation, Boolean decisionAccordee, String decisionAnalyste,
-                          String decisionMotif) {
+                          String decisionMotif, BigDecimal probabiliteDefaut, String classeScore) {
 
         static DemandeReponse de(DemandeCredit d) {
             var ev = d.evaluation();
@@ -45,7 +45,9 @@ final class DemandeDtos {
                     ev == null ? null : ev.recommandation().name(),
                     dec == null ? null : dec.accordee(),
                     dec == null ? null : dec.analyste(),
-                    dec == null ? null : dec.motif());
+                    dec == null ? null : dec.motif(),
+                    d.score() == null ? null : d.score().probabiliteDefaut(),
+                    d.score() == null ? null : d.score().classe());
         }
     }
 }

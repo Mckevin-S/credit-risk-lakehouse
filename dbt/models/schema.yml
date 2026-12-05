@@ -1,0 +1,29 @@
+version: 2
+
+models:
+  - name: stg_situation_contrats
+    description: Situation de chaque contrat à la date d'arrêté (issue du job PySpark).
+    columns:
+      - name: id_contrat
+        tests: [not_null, unique]
+      - name: classe
+        tests:
+          - accepted_values:
+              values: ['SAIN', 'RETARD', 'DEFAUT']
+      - name: jours_de_retard
+        tests: [not_null]
+  - name: dim_classe_risque
+    columns:
+      - name: classe
+        tests: [unique, not_null]
+  - name: fct_encours_classe
+    columns:
+      - name: classe
+        tests:
+          - relationships:
+              to: ref('dim_classe_risque')
+              field: classe
+  - name: kpi_risque
+    columns:
+      - name: taux_encours_defaut
+        tests: [not_null]

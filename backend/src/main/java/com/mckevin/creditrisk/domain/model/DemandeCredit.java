@@ -19,6 +19,7 @@ public final class DemandeCredit {
     private StatutDemande statut;
     private Evaluation evaluation;
     private Decision decision;
+    private ScoreRisque score;
 
     private DemandeCredit(UUID id, Emprunteur emprunteur, BigDecimal montant, int dureeMois, Instant deposeeLe,
                           StatutDemande statut, Evaluation evaluation, Decision decision) {
@@ -42,8 +43,14 @@ public final class DemandeCredit {
     /** Reconstitue une demande depuis le stockage, sans rejouer les règles de dépôt. */
     public static DemandeCredit reconstituer(UUID id, Emprunteur emprunteur, BigDecimal montant, int dureeMois,
                                              Instant deposeeLe, StatutDemande statut, Evaluation evaluation,
-                                             Decision decision) {
-        return new DemandeCredit(id, emprunteur, montant, dureeMois, deposeeLe, statut, evaluation, decision);
+                                             Decision decision, ScoreRisque score) {
+        DemandeCredit d = new DemandeCredit(id, emprunteur, montant, dureeMois, deposeeLe, statut, evaluation, decision);
+        d.score = score;
+        return d;
+    }
+
+    public void attribuerScore(ScoreRisque nouveauScore) {
+        this.score = nouveauScore;
     }
 
     public void enregistrerEvaluation(Evaluation nouvelleEvaluation) {
@@ -81,4 +88,5 @@ public final class DemandeCredit {
     public StatutDemande statut() { return statut; }
     public Evaluation evaluation() { return evaluation; }
     public Decision decision() { return decision; }
+    public ScoreRisque score() { return score; }
 }

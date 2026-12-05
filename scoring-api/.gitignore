@@ -1,0 +1,8 @@
+__pycache__/
+*.db
+mlruns/
+src/scoring/modele.joblib
+.pdm-python
+.venv/
+mlflow.db
+mlartifacts/
