@@ -1,0 +1,87 @@
+<section class="flex flex-wrap align-items-center justify-content-between gap-3 mb-3">
+  <h2 class="m-0">Demandes de crédit</h2>
+  <div class="flex gap-2 align-items-center">
+    <p-select [options]="statuts" [(ngModel)]="filtre" (onChange)="charger()" [showClear]="true"
+              placeholder="Tous les statuts" inputId="filtre-statut" />
+    <p-button label="Nouvelle demande" icon="pi pi-plus" (onClick)="dialogueDepot = true" data-testid="nouvelle-demande" />
+  </div>
+</section>
+
+<p-table [value]="demandes()" [loading]="chargement()" [paginator]="true" [rows]="10" dataKey="id"
+         [tableStyle]="{ 'min-width': '60rem' }">
+  <ng-template #header>
+    <tr>
+      <th>Emprunteur</th>
+      <th>Montant</th>
+      <th>Durée</th>
+      <th>Mensualité</th>
+      <th>Endettement</th>
+      <th>Recommandation</th>
+      <th>Statut</th>
+      <th>Déposée le</th>
+      <th></th>
+    </tr>
+  </ng-template>
+  <ng-template #body let-d>
+    <tr>
+      <td>{{ d.nom }}</td>
+      <td>{{ d.montant | currency: 'EUR' }}</td>
+      <td>{{ d.dureeMois }} mois</td>
+      <td>{{ d.mensualite | currency: 'EUR' }}</td>
+      <td>{{ d.tauxEndettement | number: '1.2-2' }} %</td>
+      <td><p-tag [value]="libelle(d.recommandation)" [severity]="severite(d.recommandation)" /></td>
+      <td>{{ d.statut }}</td>
+      <td>{{ d.deposeeLe | date: 'short' }}</td>
+      <td>
+        @if (d.statut === 'EVALUEE') {
+          <p-button label="Statuer" size="small" [outlined]="true" (onClick)="ouvrirDecision(d)" />
+        } @else if (d.decisionMotif) {
+          <small>{{ d.decisionAnalyste }} : {{ d.decisionMotif }}</small>
+        }
+      </td>
+    </tr>
+  </ng-template>
+  <ng-template #emptymessage>
+    <tr><td colspan="9">Aucune demande pour ce filtre.</td></tr>
+  </ng-template>
+</p-table>
+
+<p-dialog header="Nouvelle demande de crédit" [(visible)]="dialogueDepot" [modal]="true" [style]="{ width: '32rem' }">
+  <form [formGroup]="formulaireDepot" (ngSubmit)="deposer()" class="flex flex-column gap-3">
+    <label for="nom">Nom de l'emprunteur</label>
+    <input pInputText id="nom" formControlName="nom" />
+    <label for="revenus">Revenus nets mensuels (€)</label>
+    <p-inputnumber inputId="revenus" formControlName="revenusMensuels" mode="currency" currency="EUR" locale="fr-FR" />
+    <label for="charges">Charges de crédits en cours (€ / mois)</label>
+    <p-inputnumber inputId="charges" formControlName="chargesMensuelles" mode="currency" currency="EUR" locale="fr-FR" />
+    <label for="montant">Montant emprunté (1 000 à 500 000 €)</label>
+    <p-inputnumber inputId="montant" formControlName="montant" mode="currency" currency="EUR" locale="fr-FR" />
+    <label for="duree">Durée (12 à 300 mois)</label>
+    <p-inputnumber inputId="duree" formControlName="dureeMois" [min]="12" [max]="300" suffix=" mois" />
+    @if (formulaireDepot.invalid && formulaireDepot.touched) {
+      <small class="text-red-600" data-testid="erreur-depot">Vérifiez les champs : montant 1 000 à 500 000 €, durée 12 à 300 mois, revenus positifs.</small>
+    }
+    <p-button type="submit" label="Déposer et évaluer" icon="pi pi-check" />
+  </form>
+</p-dialog>
+
+<p-dialog header="Décision de l'analyste" [(visible)]="dialogueDecision" [modal]="true" [style]="{ width: '32rem' }">
+  @if (selection) {
+    <p class="mt-0">
+      {{ selection.nom }} – {{ selection.montant | currency: 'EUR' }} sur {{ selection.dureeMois }} mois,
+      endettement {{ selection.tauxEndettement | number: '1.2-2' }} %
+      <p-tag [value]="libelle(selection.recommandation)" [severity]="severite(selection.recommandation)" />
+    </p>
+  }
+  <form [formGroup]="formulaireDecision" class="flex flex-column gap-3">
+    <label for="analyste">Analyste</label>
+    <input pInputText id="analyste" formControlName="analyste" />
+    <label for="motif">Motif (obligatoire)</label>
+    <textarea pTextarea id="motif" formControlName="motif" rows="3"></textarea>
+    <div class="flex gap-2 justify-content-end">
+      <p-button label="Refuser" severity="danger" [outlined]="true" (onClick)="statuer(false)" />
+      <p-button label="Accorder" severity="success" (onClick)="statuer(true)"
+                [disabled]="selection?.recommandation === 'REFUS_AUTOMATIQUE'" />
+    </div>
+  </form>
+</p-dialog>
