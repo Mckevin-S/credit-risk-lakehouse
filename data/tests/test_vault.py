@@ -6,7 +6,7 @@ from lakehouse import vault
 
 
 def _clients(spark, lignes):
-    return spark.createDataFrame([(*l, "clients", date(2027, 1, 1)) for l in lignes],
+    return spark.createDataFrame([(*ln, "clients", date(2027, 1, 1)) for ln in lignes],
                                  "id_client STRING, segment STRING, source STRING, date_chargement DATE")
 
 
