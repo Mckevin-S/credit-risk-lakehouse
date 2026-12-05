@@ -71,6 +71,43 @@ jobs:
       - run: pdm run ruff check src tests
       - run: pdm run pytest -q
 
+  donnees:
+    name: Lakehouse PySpark (ruff, pytest)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: data
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+          cache: pip
+          cache-dependency-path: data/requirements.txt
+      - run: pip install -r requirements.txt
+      - run: ruff check src tests
+      - run: pytest -q
+
+  donnees-scala:
+    name: Job Spark Scala (sbt test)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: data/scala
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '17'
+          cache: sbt
+      - uses: sbt/setup-sbt@v1
+      - run: sbt -batch test
+
   frontend:
     name: Front-end (lint, tests unitaires, build)
     runs-on: ubuntu-latest
