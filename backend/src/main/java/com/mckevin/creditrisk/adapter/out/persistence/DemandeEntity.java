@@ -78,6 +78,12 @@ public class DemandeEntity {
     @Column(name = "decision_le")
     private Instant decisionLe;
 
+    @Column(name = "probabilite_defaut", precision = 6, scale = 4)
+    private BigDecimal probabiliteDefaut;
+
+    @Column(name = "classe_score", length = 1)
+    private String classeScore;
+
     protected DemandeEntity() { }
 
     // Accesseurs utilisés par le mapper (même paquet).
@@ -113,4 +119,8 @@ public class DemandeEntity {
     void setDecisionMotif(String v) { this.decisionMotif = v; }
     Instant getDecisionLe() { return decisionLe; }
     void setDecisionLe(Instant v) { this.decisionLe = v; }
+    BigDecimal getProbabiliteDefaut() { return probabiliteDefaut; }
+    void setProbabiliteDefaut(BigDecimal v) { this.probabiliteDefaut = v; }
+    String getClasseScore() { return classeScore; }
+    void setClasseScore(String v) { this.classeScore = v; }
 }

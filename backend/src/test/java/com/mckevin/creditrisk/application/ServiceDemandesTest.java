@@ -5,6 +5,7 @@ import com.mckevin.creditrisk.domain.model.DemandeCredit;
 import com.mckevin.creditrisk.domain.model.EvenementAudit;
 import com.mckevin.creditrisk.domain.model.DemandeIntrouvableException;
 import com.mckevin.creditrisk.domain.model.Recommandation;
+import com.mckevin.creditrisk.domain.model.ScoreRisque;
 import com.mckevin.creditrisk.domain.model.StatutDemande;
 import com.mckevin.creditrisk.domain.port.in.GererDemandesUseCase.DeposerCommande;
 import com.mckevin.creditrisk.domain.port.in.GererDemandesUseCase.StatuerCommande;
@@ -64,7 +65,8 @@ class ServiceDemandesTest {
     private final ContratsEnMemoire contrats = new ContratsEnMemoire();
     private final JournalEnMemoire journal = new JournalEnMemoire();
     private final ServiceDemandes service = new ServiceDemandes(repo, new PolitiqueOctroi(),
-            () -> Instant.parse("2027-03-01T09:00:00Z"), contrats, journal);
+            () -> Instant.parse("2027-03-01T09:00:00Z"), contrats, journal,
+            d -> Optional.of(new ScoreRisque(new BigDecimal("0.0420"), "B")));
 
     private DeposerCommande commande(String revenus) {
         return new DeposerCommande("Awa Diallo", new BigDecimal(revenus), BigDecimal.ZERO,
@@ -77,6 +79,7 @@ class ServiceDemandesTest {
         assertThat(d.statut()).isEqualTo(StatutDemande.EVALUEE);
         assertThat(d.evaluation().recommandation()).isEqualTo(Recommandation.ACCORD_FAVORABLE);
         assertThat(repo.stock).containsKey(d.id());
+        assertThat(d.score().classe()).isEqualTo("B");
     }
 
     @Test
