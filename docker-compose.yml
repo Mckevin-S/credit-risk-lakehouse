@@ -72,7 +72,7 @@ services:
   frontend:
     build: ./frontend
     ports:
-      - "127.0.0.1:4200:80"
+      - "127.0.0.1:4200:8080"
     depends_on:
       backend:
         condition: service_healthy

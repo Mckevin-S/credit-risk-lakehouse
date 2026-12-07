@@ -13,7 +13,6 @@ concurrency:
 
 permissions:
   contents: read
-  security-events: write
 
 jobs:
   secrets:
@@ -30,6 +29,9 @@ jobs:
   sast:
     name: SAST Semgrep et IaC KICS (Checkmarx)
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      security-events: write
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
       - name: Semgrep
@@ -66,9 +68,11 @@ jobs:
       SNYK_TOKEN: ${{ secrets.SNYK_TOKEN }}
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+      - uses: snyk/actions/setup@9adf32b1121593767fc3c057af55b55db032dc04 # v1.0.0
+        if: env.SNYK_TOKEN != ''
       - name: Snyk
         if: env.SNYK_TOKEN != ''
-        run: npx --yes snyk@1.1294.3 test --all-projects --severity-threshold=high
+        run: snyk test --all-projects --severity-threshold=high
       - name: Jeton absent
         if: env.SNYK_TOKEN == ''
         run: echo "::notice::SNYK_TOKEN non configuré, analyse Snyk ignorée"
@@ -87,14 +91,14 @@ jobs:
           python-version: '3.12'
       - name: ansible-lint
         working-directory: infra/ansible
-        run: pip install ansible ansible-lint && ansible-lint recette.yml
+        run: pip install --no-deps --only-binary ':all:' --require-hashes -r ../requirements-lint.txt && ansible-lint recette.yml
       - name: Puppet et XML
         run: |
           sudo apt-get update -q && sudo apt-get install -y -q puppet libxml2-utils
           puppet parser validate infra/puppet/manifests/*.pp
           xmllint --noout infra/xldeploy/deployit-manifest.xml
       - name: cfn-lint
-        run: pip install cfn-lint && cfn-lint infra/cloudformation/*.yaml
+        run: pip install --no-deps --only-binary ':all:' --require-hashes -r infra/requirements-lint.txt && cfn-lint infra/cloudformation/*.yaml
 
   backend:
     name: API (unitaires, architecture, intégration Testcontainers)
@@ -137,7 +141,7 @@ jobs:
       - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6.3.0
         with:
           python-version: '3.12'
-      - run: python -m pip install -U pip && pip install . --group dev
+      - run: pip install --no-deps --only-binary ':all:' --require-hashes -r requirements-dev.txt
       - run: ruff check src tests
       - run: pytest -q
 
@@ -158,7 +162,7 @@ jobs:
           python-version: '3.12'
           cache: pip
           cache-dependency-path: data/requirements.txt
-      - run: pip install -r requirements.txt
+      - run: pip install --no-deps --only-binary ':all:' --require-hashes --no-binary pyspark -r requirements.txt
       - run: ruff check src tests
       - run: pytest -q
 
@@ -190,7 +194,9 @@ jobs:
       - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6.3.0
         with:
           python-version: '3.12'
-      - run: pip install -r data/requirements.txt -r dbt/requirements.txt
+      - run: |
+          pip install --no-deps --only-binary ':all:' --require-hashes --no-binary pyspark -r data/requirements.txt
+          pip install --no-deps --only-binary ':all:' --require-hashes --no-binary grapheme,ratelimit -r dbt/requirements.txt
       - name: Produire les marts (PySpark)
         working-directory: data
         run: PYTHONPATH=src python -m lakehouse.pipeline --date-chargement 2027-03-01 --date-arrete 2027-03-01
@@ -217,9 +223,7 @@ jobs:
         with:
           python-version: '3.12'
       - run: |
-          pip install "apache-airflow==2.10.4" \
-            --constraint "https://raw.githubusercontent.com/apache/airflow/constraints-2.10.4/constraints-3.12.txt"
-          pip install -r requirements.txt
+          pip install --no-deps --only-binary ':all:' --require-hashes --no-binary python-nvd3 -r requirements.txt
       - run: AIRFLOW__CORE__LOAD_EXAMPLES=false airflow db migrate > /dev/null && pytest -q
 
   donnees-scala:
@@ -264,7 +268,7 @@ jobs:
       - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6.3.0
         with:
           python-version: '3.12'
-      - run: python -m pip install -U pip && pip install . --group dev
+      - run: pip install --no-deps --only-binary ':all:' --require-hashes -r requirements-dev.txt
       - run: ruff check src tests
       - run: pytest -q
 
@@ -281,7 +285,7 @@ jobs:
           node-version: '20'
           cache: npm
           cache-dependency-path: frontend/package-lock.json
-      - run: npm ci
+      - run: npm ci --ignore-scripts
       - run: npm run lint
       - run: npm run test:ci
       - run: npm run build
@@ -310,7 +314,7 @@ jobs:
           cache-dependency-path: frontend/package-lock.json
       - name: Installer Playwright
         working-directory: frontend
-        run: npm ci && npx playwright install --with-deps chromium
+        run: npm ci --ignore-scripts && ./node_modules/.bin/playwright install --with-deps chromium
       - name: Tests de bout en bout
         working-directory: frontend
         run: npm run e2e

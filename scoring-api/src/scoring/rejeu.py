@@ -8,6 +8,7 @@ from __future__ import annotations
 import argparse
 import csv
 from collections import Counter
+from pathlib import Path
 
 from scoring import modele as m
 from scoring import stockage
@@ -29,12 +30,21 @@ def rejouer(chemin_csv: str, url_base: str) -> Counter:
     return repartition
 
 
+def chemin_sur(chemin: str, extensions: tuple[str, ...], racine: Path | None = None) -> Path:
+    """Refuse tout chemin qui sort du répertoire de travail ou n'a pas l'extension attendue."""
+    base = (racine or Path.cwd()).resolve()
+    cible = (base / chemin).resolve()
+    if not cible.is_relative_to(base) or cible.suffix.lower() not in extensions:
+        raise SystemExit(f"Chemin refusé : {chemin} (attendu : fichier {'/'.join(extensions)} sous {base})")
+    return cible
+
+
 def main() -> None:
     a = argparse.ArgumentParser(description=__doc__)
     a.add_argument("csv")
     a.add_argument("--base", default="rejeu.db")
     args = a.parse_args()
-    rep = rejouer(args.csv, f"sqlite:///{args.base}")
+    rep = rejouer(str(chemin_sur(args.csv, (".csv",))), f"sqlite:///{chemin_sur(args.base, ('.db', '.sqlite'))}")
     print(" ".join(f"{k}={rep[k]}" for k in sorted(rep)))
 
 
