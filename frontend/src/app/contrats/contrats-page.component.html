@@ -12,7 +12,7 @@
 
 <p-table [value]="contrats()" [paginator]="true" [rows]="10">
   <ng-template #header>
-    <tr><th>Emprunteur</th><th>Montant</th><th>Classe</th><th>Jours de retard</th><th>Impayé</th><th>Capital restant dû</th><th></th></tr>
+    <tr><th scope="col">Emprunteur</th><th scope="col">Montant</th><th scope="col">Classe</th><th scope="col">Jours de retard</th><th scope="col">Impayé</th><th scope="col">Capital restant dû</th><th scope="col"></th></tr>
   </ng-template>
   <ng-template #body let-c>
     <tr>
@@ -33,7 +33,7 @@
     <div class="grid">
       <div class="col-12 md:col-8">
         <p-table [value]="d.echeances" [scrollable]="true" scrollHeight="320px">
-          <ng-template #header><tr><th>N°</th><th>Date</th><th>Due</th><th>Intérêts</th><th>Capital</th><th>Payé</th></tr></ng-template>
+          <ng-template #header><tr><th scope="col">N°</th><th scope="col">Date</th><th scope="col">Due</th><th scope="col">Intérêts</th><th scope="col">Capital</th><th scope="col">Payé</th></tr></ng-template>
           <ng-template #body let-e>
             <tr><td>{{ e.numero }}</td><td>{{ e.dateEcheance | date: 'shortDate' }}</td><td>{{ e.montantDu | currency: 'EUR' }}</td>
               <td>{{ e.interets | currency: 'EUR' }}</td><td>{{ e.capital | currency: 'EUR' }}</td><td>{{ e.montantPaye | currency: 'EUR' }}</td></tr>

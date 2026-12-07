@@ -28,8 +28,8 @@ def situation_contrats(echeances: DataFrame, date_arrete: str) -> DataFrame:
 
 
 def mart_risque(situation: DataFrame, contrats: DataFrame, clients: DataFrame) -> DataFrame:
-    base = situation.join(contrats.select("id_contrat", "id_client"), "id_contrat").join(
-        clients.select("id_client", "segment"), "id_client")
+    base = situation.join(contrats.select("id_contrat", "id_client"), "id_contrat", how="inner").join(
+        clients.select("id_client", "segment"), "id_client", how="inner")
     return (base.groupBy("date_arrete", "segment")
             .agg(F.count("*").alias("nb_contrats"),
                  F.sum("capital_restant_du").cast("decimal(14,2)").alias("encours"),

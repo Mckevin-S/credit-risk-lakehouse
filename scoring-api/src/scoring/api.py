@@ -39,8 +39,10 @@ etat: dict = {}
 async def cycle_de_vie(app: FastAPI):
     etat["modele"] = m.charger()
     etat["db"] = stockage.moteur()
-    yield
-    etat.clear()
+    try:
+        yield
+    finally:
+        etat.clear()
 
 
 app = FastAPI(title="scoring-api", version="0.3.0", lifespan=cycle_de_vie)

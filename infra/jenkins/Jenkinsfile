@@ -17,9 +17,9 @@ pipeline {
         stage('Tests') {
             parallel {
                 stage('API') { steps { dir('backend') { sh 'mvn -B -ntp verify' } } }
-                stage('Scoring') { steps { dir('scoring-api') { sh 'python -m pip install -U pip && pip install . --group dev && pytest -q' } } }
-                stage('Front-end') { steps { dir('frontend') { sh 'npm ci && npm run lint && npm run test:ci && npm run build' } } }
-                stage('Données') { steps { dir('data') { sh 'pip install -r requirements.txt && pytest -q' } } }
+                stage('Scoring') { steps { dir('scoring-api') { sh 'pip install --no-deps --only-binary :all: --require-hashes -r requirements-dev.txt && pytest -q' } } }
+                stage('Front-end') { steps { dir('frontend') { sh 'npm ci --ignore-scripts && npm run lint && npm run test:ci && npm run build' } } }
+                stage('Données') { steps { dir('data') { sh 'pip install --no-deps --only-binary :all: --require-hashes --no-binary pyspark -r requirements.txt && pytest -q' } } }
             }
         }
         stage('Analyses de sécurité') {
